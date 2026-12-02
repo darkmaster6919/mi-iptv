@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Mi IPTV P1</string>
+    <string name="url_hint">Enlace del canal (http://servidor:puerto/live/usuario/clave/123.ts)</string>
+    <string name="play">Reproducir</string>
+    <string name="help">Con el panel oculto: Arriba cambia el modo, Abajo muestra u oculta los datos, OK abre este panel</string>
+</resources>
