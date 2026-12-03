@@ -6,11 +6,15 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ListView
 import android.widget.TextView
 import androidx.media3.common.ColorInfo
 import androidx.media3.common.Format
@@ -34,6 +38,22 @@ class MainActivity : Activity() {
     private lateinit var urlField: EditText
     private lateinit var modeButton: Button
     private lateinit var power: PowerManager
+
+    private lateinit var xtreamPanel: View
+    private lateinit var xServer: EditText
+    private lateinit var xUser: EditText
+    private lateinit var xPass: EditText
+    private lateinit var xFilter: EditText
+    private lateinit var xStatus: TextView
+    private lateinit var xCategoryButton: Button
+    private lateinit var xList: ListView
+    private lateinit var xAdapter: ArrayAdapter<String>
+    private var xClient: XtreamClient? = null
+    private var xExt = "ts"
+    private var xCategories = emptyList<XtreamClient.Category>()
+    private var xChannels = emptyList<XtreamClient.Channel>()
+    private var xShown = emptyList<XtreamClient.Channel>()
+    private var xCategoryIndex = -1
 
     private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("proto", MODE_PRIVATE) }
@@ -94,6 +114,7 @@ class MainActivity : Activity() {
             }
         }
         modeButton.setOnClickListener { nextMode() }
+        setupXtream()
         urlField.requestFocus()
     }
 
@@ -165,8 +186,10 @@ class MainActivity : Activity() {
             override fun onPlayerError(error: PlaybackException) {
                 // El mensaje no incluye el enlace, para no exponer usuario ni clave.
                 status = "Error: ${error.errorCodeName}"
-                panel.visibility = View.VISIBLE
-                urlField.requestFocus()
+                if (xtreamPanel.visibility != View.VISIBLE) {
+                    panel.visibility = View.VISIBLE
+                    urlField.requestFocus()
+                }
             }
         })
         newPlayer.addAnalyticsListener(object : AnalyticsListener {
@@ -204,6 +227,106 @@ class MainActivity : Activity() {
         player = newPlayer
     }
 
+    private fun setupXtream() {
+        xtreamPanel = findViewById(R.id.xtreamPanel)
+        xServer = findViewById(R.id.xServer)
+        xUser = findViewById(R.id.xUser)
+        xPass = findViewById(R.id.xPass)
+        xFilter = findViewById(R.id.xFilter)
+        xStatus = findViewById(R.id.xStatus)
+        xCategoryButton = findViewById(R.id.xCategory)
+        xList = findViewById(R.id.xList)
+
+        xServer.setText(prefs.getString("xs", ""))
+        xUser.setText(prefs.getString("xu", ""))
+        xPass.setText(prefs.getString("xp", ""))
+
+        xAdapter = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, mutableListOf<String>())
+        xList.adapter = xAdapter
+        updateCategoryButton()
+
+        findViewById<Button>(R.id.xtream).setOnClickListener {
+            panel.visibility = View.GONE
+            xtreamPanel.visibility = View.VISIBLE
+            xServer.requestFocus()
+        }
+        findViewById<Button>(R.id.xConnect).setOnClickListener { connectXtream() }
+        xCategoryButton.setOnClickListener { nextCategory() }
+        xFilter.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = applyFilter()
+        })
+        xList.setOnItemClickListener { _, _, position, _ ->
+            val channel = xShown.getOrNull(position)
+            val client = xClient
+            if (channel != null && client != null) {
+                currentUrl = client.streamUrl(channel, xExt)
+                format = null
+                blockedUntil = 0L
+                xtreamPanel.visibility = View.GONE
+                panel.visibility = View.GONE
+                startPlayer()
+            }
+        }
+    }
+
+    private fun connectXtream() {
+        val server = xServer.text.toString().trim()
+        val user = xUser.text.toString().trim()
+        val pass = xPass.text.toString().trim()
+        if (server.isEmpty() || user.isEmpty() || pass.isEmpty()) {
+            xStatus.text = "Completa servidor, usuario y clave"
+            return
+        }
+        prefs.edit().putString("xs", server).putString("xu", user).putString("xp", pass).apply()
+        xStatus.text = "Conectando..."
+        Thread {
+            try {
+                val client = XtreamClient(server, user, pass)
+                val ext = client.login()
+                val categories = client.categories()
+                val channels = client.channels()
+                runOnUiThread {
+                    xClient = client
+                    xExt = ext
+                    xCategories = categories
+                    xChannels = channels
+                    xCategoryIndex = -1
+                    xStatus.text = "${channels.size} canales"
+                    updateCategoryButton()
+                    applyFilter()
+                    xList.requestFocus()
+                }
+            } catch (e: Exception) {
+                val message = if (e is IllegalStateException) e.message else e.javaClass.simpleName
+                runOnUiThread { xStatus.text = "Error: $message" }
+            }
+        }.start()
+    }
+
+    private fun nextCategory() {
+        if (xCategories.isEmpty()) return
+        xCategoryIndex = if (xCategoryIndex + 1 >= xCategories.size) -1 else xCategoryIndex + 1
+        updateCategoryButton()
+        applyFilter()
+    }
+
+    private fun updateCategoryButton() {
+        xCategoryButton.text = "Categoría: ${xCategories.getOrNull(xCategoryIndex)?.name ?: "Todas"}"
+    }
+
+    private fun applyFilter() {
+        val category = xCategories.getOrNull(xCategoryIndex)
+        val query = xFilter.text.toString().trim()
+        xShown = xChannels.filter {
+            (category == null || it.categoryId == category.id) &&
+                (query.isEmpty() || it.name.contains(query, ignoreCase = true))
+        }
+        xAdapter.clear()
+        xAdapter.addAll(xShown.map { it.name })
+    }
+
     private fun releasePlayer() {
         playerView.player = null
         player?.release()
@@ -234,7 +357,9 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (panel.visibility != View.VISIBLE && event.keyCode != KeyEvent.KEYCODE_BACK) {
+        if (panel.visibility != View.VISIBLE && xtreamPanel.visibility != View.VISIBLE &&
+            event.keyCode != KeyEvent.KEYCODE_BACK
+        ) {
             val handled = when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> true
@@ -259,7 +384,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (panel.visibility == View.VISIBLE && player != null) panel.visibility = View.GONE
+        if (xtreamPanel.visibility == View.VISIBLE) {
+            xtreamPanel.visibility = View.GONE
+            panel.visibility = View.VISIBLE
+            urlField.requestFocus()
+        } else if (panel.visibility == View.VISIBLE && player != null) panel.visibility = View.GONE
         else super.onBackPressed()
     }
 

@@ -3,4 +3,10 @@
     <string name="url_hint">Enlace del canal (http://servidor:puerto/live/usuario/clave/123.ts)</string>
     <string name="play">Reproducir</string>
     <string name="help">Con el panel oculto: Arriba cambia el modo, Abajo muestra u oculta los datos, OK abre este panel</string>
+    <string name="xtream">Xtream</string>
+    <string name="x_server_hint">Servidor (http://host:puerto)</string>
+    <string name="x_user_hint">Usuario</string>
+    <string name="x_pass_hint">Clave</string>
+    <string name="x_connect">Conectar</string>
+    <string name="x_filter_hint">Buscar canal</string>
 </resources>

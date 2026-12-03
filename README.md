@@ -15,6 +15,11 @@ APK generado: app/build/outputs/apk/debug/app-debug.apk
 1. Escribir el enlace de un canal y pulsar Reproducir.
 2. Con el panel oculto: Arriba cambia el modo, Abajo muestra u oculta los datos, OK abre el panel.
 
+## Xtream Codes
+Botón "Xtream" del panel: escribir servidor, usuario y clave y pulsar Conectar. Se cargan los canales en vivo;
+"Categoría" cambia el filtro, "Buscar canal" filtra por nombre y al elegir un canal se reproduce.
+Back cierra la lista. Se usa m3u8 si la cuenta lo permite; si no, ts.
+
 ## Modos
 - Original: sin filtros de la app.
 - Nítido: filtro de nitidez (solo hasta 1080p y sin HDR).

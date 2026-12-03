@@ -55,6 +55,12 @@
                 android:text="@string/play" />
 
             <Button
+                android:id="@+id/xtream"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/xtream" />
+
+            <Button
                 android:id="@+id/mode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
@@ -66,5 +72,86 @@
             android:text="@string/help"
             android:textColor="#C9CCD3"
             android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/xtreamPanel"
+        android:layout_width="460dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:layout_margin="24dp"
+        android:background="@drawable/glass"
+        android:orientation="vertical"
+        android:padding="18dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/xServer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/x_server_hint"
+            android:inputType="textUri"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#A7B0BE" />
+
+        <EditText
+            android:id="@+id/xUser"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/x_user_hint"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#A7B0BE" />
+
+        <EditText
+            android:id="@+id/xPass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/x_pass_hint"
+            android:inputType="textPassword"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#A7B0BE" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/xConnect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/x_connect" />
+
+            <Button
+                android:id="@+id/xCategory"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:singleLine="true" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/xFilter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/x_filter_hint"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#A7B0BE" />
+
+        <TextView
+            android:id="@+id/xStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#C9CCD3"
+            android:textSize="12sp" />
+
+        <ListView
+            android:id="@+id/xList"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
     </LinearLayout>
 </FrameLayout>
